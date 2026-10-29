@@ -1,60 +1,86 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Security Overview | Sentinel Guard</title>
+<link rel="stylesheet" th:href="@{/css/theme.css}">
+<script th:src="@{/js/theme.js}"></script>
 <style>
-:root{--bg:#f5f7f5;--panel:#fff;--line:#e0e6e0;--ink:#252b27;--muted:#68716b;--green:#32664b;--red:#a33c35;--orange:#94611c;--blue:#536b7d}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--ink)}a{color:inherit;text-decoration:none}
-.layout{display:flex;min-height:100vh}.sidebar{width:240px;flex-shrink:0;background:#fff;border-right:1px solid var(--line);padding:25px 17px}
-.brand{font-size:19px;font-weight:750;padding:0 9px 28px;display:block}.brand-mark{display:inline-grid;place-items:center;background:#e8efe9;color:var(--green);width:29px;height:29px;border-radius:7px;margin-right:7px}
-.nav-label{color:#7b847d;font-size:10px;letter-spacing:1.4px;font-weight:750;margin:20px 10px 10px}.nav-item{display:block;padding:11px 12px;margin:4px 0;border-radius:6px;color:#515c54;font-size:13px}.nav-item.active,.nav-item:hover{background:#edf3ee;color:var(--green)}
-.main{flex:1;min-width:0}.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:21px 30px;background:white;border-bottom:1px solid var(--line)}.topbar h2{margin:0;font-size:17px}.muted{color:var(--muted);font-size:13px}
-.logout{padding:9px 13px;border:1px solid #cfd8d0;border-radius:6px;background:white;color:var(--ink);font-weight:650;cursor:pointer}.logout:hover{background:#f4f7f4}
-.content{padding:30px;max-width:1500px;margin:auto}.page-heading{margin-bottom:24px}.page-heading h1{font-size:26px;letter-spacing:-.6px;margin:0 0 7px}.page-heading p{font-size:14px;color:var(--muted);margin:0}
-.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:22px}.card{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:20px;box-shadow:0 2px 7px rgba(30,50,35,.02)}
-.metric-label{color:var(--muted);font-size:12px}.metric-value{font-size:28px;font-weight:750;margin:16px 0 7px}.metric-note{font-size:11px;color:var(--muted)}.green{color:var(--green)}.red{color:var(--red)}.blue{color:var(--blue)}.orange{color:var(--orange)}
-.section-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}.section-title{margin:0 0 7px;font-size:15px}.section-subtitle{color:var(--muted);font-size:12px;line-height:1.6;margin-bottom:18px}
-.event{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);font-size:12px}.event:last-child{border-bottom:0}.event-type{display:block;margin-bottom:5px;font-weight:700}.event-detail{color:var(--muted);line-height:1.5;overflow-wrap:anywhere}.tag{display:inline-block;padding:4px 7px;border-radius:4px;background:#f0f2f0;color:#626b64;font-size:10px;height:fit-content}
-.quick-link{display:block;border:1px solid var(--line);border-radius:7px;padding:15px;margin-top:10px}.quick-link:hover{border-color:#b8c9bc;background:#fbfcfb}.quick-link strong{display:block;margin-bottom:5px;font-size:13px}.quick-link span{color:var(--muted);font-size:11px;line-height:1.5}
-.footer{padding:22px 30px;color:var(--muted);font-size:11px}
-@media(max-width:1000px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.section-grid{grid-template-columns:1fr}}
-@media(max-width:650px){.layout{display:block}.sidebar{width:100%;padding:16px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding-bottom:12px}.nav-label{margin-top:10px}.topbar,.content{padding:19px}.metrics{grid-template-columns:1fr}.page-heading h1{font-size:23px}}
+:root{color-scheme:light;--bg:#f4f6f5;--panel:#fff;--panel-alt:#f8faf9;--line:#dfe5e1;--ink:#18211c;--muted:#65716a;--accent:#286b50;--accent-soft:#e8f2ec;--red:#c3443d;--red-soft:#321b1b;--orange:#c38427;--blue:#6d9ac2;--green:#3d9b6a;--shadow:0 4px 16px rgba(0,0,0,.04)}
+html[data-theme="dark"]{color-scheme:dark;--bg:#000;--panel:#090909;--panel-alt:#111;--line:#292929;--ink:#f4f4f4;--muted:#b3b3b3;--accent:#fff;--accent-soft:#1b1b1b;--red:#ff7770;--red-soft:#301515;--orange:#f3b34f;--blue:#91bce5;--green:#71d6a0;--shadow:0 5px 18px rgba(0,0,0,.28)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}a{color:inherit;text-decoration:none}button{font:inherit}.layout{display:flex;min-height:100vh}.sidebar{width:248px;flex:0 0 248px;background:var(--panel);border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column}.brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;padding:2px 8px 28px;white-space:nowrap}.brand-mark{display:inline-grid;place-items:center;background:var(--accent-soft);color:var(--accent);width:32px;height:32px;border-radius:9px;font-weight:850}.nav-label{margin:15px 10px 8px;color:var(--muted);font-size:10px;letter-spacing:1.6px;font-weight:800}.nav-item{display:flex;align-items:center;gap:10px;min-height:42px;padding:10px 12px;margin:3px 0;border:1px solid transparent;border-radius:9px;color:var(--muted);font-size:13px;font-weight:650;transition:background .15s,border-color .15s,color .15s}.nav-item:hover{background:var(--panel-alt);border-color:var(--line);color:var(--ink)}.nav-item.active{background:var(--accent-soft);border-color:var(--line);color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}.nav-icon{width:20px;text-align:center;font-size:15px}.sidebar-bottom{margin-top:auto;padding:18px 10px 0;color:var(--muted);font-size:11px}
+.main{flex:1;min-width:0}.topbar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 28px;background:var(--panel);border-bottom:1px solid var(--line)}.topbar h2{margin:0;font-size:17px;letter-spacing:-.2px}.muted{color:var(--muted);font-size:12px;margin-top:4px}.top-actions{display:flex;align-items:center;gap:9px}.logout,.theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:7px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-size:12px;font-weight:750;white-space:nowrap;cursor:pointer}.logout:hover,.theme-toggle:hover{background:var(--panel-alt);border-color:var(--muted)}.content{max-width:1600px;margin:0 auto;padding:28px}.page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:22px}.page-heading h1{font-size:27px;line-height:1.2;letter-spacing:-.7px;margin:0 0 6px}.page-heading p{margin:0;color:var(--muted);font-size:13px}.live-pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 10px;color:var(--muted);font-size:11px;font-weight:750}.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 16%,transparent)}
+.alert{padding:11px 13px;margin:0 0 10px;border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:8px;background:var(--panel);color:var(--ink);font-size:12px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}.metric-card{position:relative;overflow:hidden;min-height:137px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px;box-shadow:var(--shadow)}.metric-card:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--metric-color,var(--accent))}.metric-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.metric-label{color:var(--muted);font-size:12px;font-weight:700}.metric-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--panel-alt);border:1px solid var(--line);color:var(--metric-color,var(--accent));font-size:15px}.metric-value{font-size:30px;line-height:1;font-weight:850;letter-spacing:-.7px;margin:15px 0 8px;color:var(--metric-color,var(--ink))}.metric-note{font-size:11px;color:var(--muted);line-height:1.4}.metric-red{--metric-color:var(--red)}.metric-blue{--metric-color:var(--blue)}.metric-orange{--metric-color:var(--orange)}.metric-green{--metric-color:var(--green)}
+.section-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(290px,.9fr);gap:18px;align-items:start}.panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}.panel-head{padding:18px 20px 14px;border-bottom:1px solid var(--line);background:var(--panel-alt)}.panel-title-row{display:flex;justify-content:space-between;align-items:center;gap:10px}.section-title{margin:0;font-size:15px;font-weight:800;letter-spacing:-.15px}.section-subtitle{color:var(--muted);font-size:12px;line-height:1.5;margin:5px 0 0}.count-pill{display:inline-flex;align-items:center;justify-content:center;min-width:25px;padding:4px 8px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);font-size:10px;font-weight:800}.event-list{padding:0 18px}.event{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:15px 2px 15px 14px;border-bottom:1px solid var(--line);font-size:12px}.event:last-child{border-bottom:0}.event:before{content:"";position:absolute;left:0;top:17px;bottom:17px;width:3px;border-radius:5px;background:var(--event-color,var(--blue))}.event-threat{--event-color:var(--red)}.event-admin{--event-color:var(--orange)}.event-info{--event-color:var(--blue)}.event-main{min-width:0}.event-type{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px;font-size:12px;font-weight:850;letter-spacing:.1px;overflow-wrap:anywhere}.event-detail{color:var(--muted);line-height:1.55;overflow-wrap:anywhere}.event-detail strong{color:var(--ink);font-weight:700}.tag{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel-alt);color:var(--muted);font-size:10px;font-weight:800;white-space:nowrap}.tag-danger{color:var(--red);background:var(--red-soft);border-color:color-mix(in srgb,var(--red) 35%,var(--line))}.tag-success{color:var(--green)}.empty-state{padding:24px 18px;color:var(--muted);font-size:12px;text-align:center}.subsection-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:17px 20px 10px;border-top:1px solid var(--line);background:var(--panel-alt)}.quick-links{padding:12px 16px 16px}.quick-link{display:flex;align-items:flex-start;gap:12px;padding:14px;margin-top:9px;border:1px solid var(--line);border-radius:10px;background:var(--panel);transition:border-color .15s,transform .15s,background .15s}.quick-link:first-child{margin-top:0}.quick-link:hover{border-color:var(--accent);background:var(--panel-alt);transform:translateY(-1px)}.quick-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--panel-alt);font-weight:850}.quick-link strong{display:block;margin:1px 0 4px;font-size:12px;font-weight:800}.quick-link span{display:block;color:var(--muted);font-size:11px;line-height:1.5}.panel-foot{border-top:1px solid var(--line);padding:12px 18px;color:var(--muted);font-size:10px}.footer{padding:20px 28px;color:var(--muted);font-size:11px}
+@media(max-width:1100px){.sidebar{width:218px;flex-basis:218px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.section-grid{grid-template-columns:1fr}}@media(max-width:680px){.layout{display:block}.sidebar{width:100%;padding:14px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding-bottom:10px}.nav-label{margin-top:10px}.sidebar-bottom{display:none}.topbar{padding:13px 16px;align-items:flex-start}.topbar h2{font-size:14px}.content{padding:18px 14px}.page-heading{align-items:flex-start;flex-direction:column}.page-heading h1{font-size:23px}.metrics{grid-template-columns:1fr 1fr;gap:9px}.metric-card{padding:14px;min-height:128px}.metric-value{font-size:25px}.section-grid{gap:12px}.panel-head{padding:15px}.event-list{padding:0 12px}.event{padding-left:12px}.top-actions{gap:6px}.logout,.theme-toggle{padding:7px 8px;font-size:11px}}@media(max-width:400px){.metrics{grid-template-columns:1fr}.topbar{gap:8px}.top-actions{flex-direction:column;align-items:stretch}}
 </style>
 </head>
-<body><div class="layout">
+<body>
+<div class="layout">
 <aside class="sidebar">
-<a class="brand" th:href="@{/dashboard}"><span class="brand-mark">S</span>Sentinel Guard</a>
-<div class="nav-label">MONITORING</div>
-<a class="nav-item active" th:href="@{/dashboard}">▦ Overview</a>
-<a class="nav-item" th:href="@{/security-events}">◉ Security Events</a>
-<a class="nav-item" th:href="@{/ip-management}">⊘ IP Management</a>
-<a class="nav-item" th:href="@{/audit-history}">☷ Audit History</a>
-<div class="nav-label">OBSERVABILITY</div>
-<a class="nav-item" href="http://localhost:3000/" target="_blank" rel="noopener noreferrer">▤ Grafana ↗</a>
-<a class="nav-item" href="http://localhost:9090/" target="_blank" rel="noopener noreferrer">◷ Prometheus ↗</a>
+  <a class="brand" th:href="@{/dashboard}"><span class="brand-mark">S</span><span>Sentinel Guard</span></a>
+  <div class="nav-label">MONITORING</div>
+  <a class="nav-item active" aria-current="page" th:href="@{/dashboard}"><span class="nav-icon">▦</span><span>Overview</span></a>
+  <a class="nav-item" th:href="@{/security-events}"><span class="nav-icon">◉</span><span>Security Events</span></a>
+  <a class="nav-item" th:href="@{/ip-management}"><span class="nav-icon">⊘</span><span>IP Management</span></a>
+  <a class="nav-item" th:href="@{/audit-history}"><span class="nav-icon">☷</span><span>Audit History</span></a>
+  <div class="nav-label">OBSERVABILITY</div>
+  <a class="nav-item" href="http://localhost:3000/" target="_blank" rel="noopener noreferrer"><span class="nav-icon">▤</span><span>Grafana <span aria-hidden="true">↗</span></span></a>
+  <a class="nav-item" href="http://localhost:9090/" target="_blank" rel="noopener noreferrer"><span class="nav-icon">◷</span><span>Prometheus <span aria-hidden="true">↗</span></span></a>
+  <div class="sidebar-bottom">SENTINEL GUARD<br>API SECURITY &amp; THREAT MONITORING</div>
 </aside>
 <div class="main">
-<header class="topbar"><div><h2>Security Operations Center</h2><div class="muted" style="margin-top:6px">Signed in as <strong th:text="${username}">user</strong> · <span th:text="${role}">ROLE_USER</span></div></div>
-<form th:action="@{/logout}" method="post" style="margin:0"><button class="logout" type="submit">Sign out</button></form></header>
+<header class="topbar">
+  <div><h2>Security Operations Center</h2><div class="muted">Signed in as <strong th:text="${username}">user</strong> · <span th:text="${role}">ROLE_USER</span></div></div>
+  <div class="top-actions">
+    <button type="button" id="themeToggle" class="theme-toggle" aria-label="Switch theme" aria-pressed="false"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Dark</span></button>
+    <form th:action="@{/logout}" method="post" style="margin:0"><button class="logout" type="submit">Sign out</button></form>
+  </div>
+</header>
 <main class="content">
-<div class="page-heading"><h1>Security Overview</h1><p>Monitor API traffic, threats, and security activity.</p></div>
-<section class="metrics">
-<article class="card"><div class="metric-label">API Requests Blocked</div><div class="metric-value red">—</div><div class="metric-note">Awaiting live metrics</div></article>
-<article class="card"><div class="metric-label">Security Events</div><div class="metric-value blue">—</div><div class="metric-note">Awaiting event API</div></article>
-<article class="card"><div class="metric-label">Manually Blocked IPs</div><div class="metric-value orange">—</div><div class="metric-note">Awaiting IP status API</div></article>
-<article class="card"><div class="metric-label">Services</div><div class="metric-value green">—</div><div class="metric-note">Live health checks not connected</div></article>
-</section>
-<section class="section-grid">
-<article class="card"><h3 class="section-title">Recent Security Activity</h3><div class="section-subtitle">Live security events will appear here after API integration.</div>
-<div class="event"><div><span class="event-type">Security event feed</span><span class="event-detail">Waiting for the Threat Monitoring API.</span></div><span class="tag">Pending</span></div>
-<div class="event"><div><span class="event-type">IP block status</span><span class="event-detail">Waiting for the gateway IP management API.</span></div><span class="tag">Pending</span></div>
-<div class="event"><div><span class="event-type">Audit history</span><span class="event-detail">Waiting for administrator audit records.</span></div><span class="tag">Pending</span></div>
-</article>
-<article class="card"><h3 class="section-title">Quick Access</h3><div class="section-subtitle">Open monitoring tools configured for this environment.</div>
-<a class="quick-link" href="http://localhost:3000/" target="_blank" rel="noopener noreferrer"><strong>Grafana Dashboard ↗</strong><span>View configured monitoring panels and metrics.</span></a>
-<a class="quick-link" href="http://localhost:9090/" target="_blank" rel="noopener noreferrer"><strong>Prometheus ↗</strong><span>Inspect scraped metrics and query results.</span></a>
-</article>
-</section>
-</main><footer class="footer">Sentinel Guard · API Security and Threat Monitoring</footer>
-</div></div></body></html>
+  <div class="page-heading"><div><h1>Security Overview</h1><p>Monitor API traffic, threats, and security activity.</p></div><div class="live-pill"><span class="live-dot"></span>Monitoring overview</div></div>
+  <div th:if="${dashboardError}" class="alert" th:text="${dashboardError}"></div>
+  <div th:if="${gatewayError}" class="alert" th:text="${gatewayError}"></div>
+  <div th:if="${monitoringError}" class="alert" th:text="${monitoringError}"></div>
+  <section class="metrics" aria-label="Security metrics">
+    <article class="metric-card metric-red"><div class="metric-top"><div class="metric-label">API Requests Blocked</div><span class="metric-icon">⛔</span></div><div class="metric-value" th:text="${blockedRequests}">0</div><div class="metric-note">Blocked and rate-limited requests since gateway startup</div></article>
+    <article class="metric-card metric-blue"><div class="metric-top"><div class="metric-label">Security Events</div><span class="metric-icon">◉</span></div><div class="metric-value" th:text="${totalEvents}">0</div><div class="metric-note">Persisted records from Threat Monitoring</div></article>
+    <article class="metric-card metric-orange"><div class="metric-top"><div class="metric-label">Manually Blocked IPs</div><span class="metric-icon">⊘</span></div><div class="metric-value" th:text="${manuallyBlockedIps}">0</div><div class="metric-note">Currently listed in the manual IP blocklist</div></article>
+    <article class="metric-card metric-green"><div class="metric-top"><div class="metric-label">Services</div><span class="metric-icon">⌁</span></div><div class="metric-value"><span th:text="${servicesUp}">0</span>/<span th:text="${servicesChecked}">2</span></div><div class="metric-note">Healthy checks for Gateway and Threat Monitoring</div></article>
+  </section>
+  <section class="section-grid">
+    <article class="panel">
+      <div class="panel-head"><div class="panel-title-row"><h3 class="section-title">Recent Security Events</h3><span class="count-pill" th:text="${#lists.size(recentEvents)} + ' events'">0 events</span></div><p class="section-subtitle">Recent rate-limit and threat activity recorded by the monitoring service.</p></div>
+      <div class="event-list">
+        <div th:if="${#lists.isEmpty(recentEvents)}" class="empty-state">No recent security events are available.</div>
+        <div class="event" th:each="event : ${recentEvents}" th:classappend="${event.events != null and (event.events.contains('BLOCK') or event.events.contains('RATE_LIMIT') or event.events.contains('FAILED'))} ? ' event-threat' : ' event-info'">
+          <div class="event-main"><div class="event-type" th:text="${event.events}">RATE_LIMIT_EXCEEDED</div><div class="event-detail"><strong><span th:text="${event.method}">POST</span> <span th:text="${event.path}">/api</span></strong> · IP <span th:text="${event.clientIp}">127.0.0.1</span><br><span th:text="${event.receivedAt}">timestamp</span></div></div>
+          <span class="tag tag-danger">Recorded</span>
+        </div>
+      </div>
+      <div class="subsection-head"><h3 class="section-title">Recent Admin Audit</h3><span class="count-pill" th:text="${#lists.size(auditRecords)} + ' actions'">0 actions</span></div>
+      <div class="event-list">
+        <div th:if="${#lists.isEmpty(auditRecords)}" class="empty-state">No administrator audit records are available.</div>
+        <div class="event event-admin" th:each="audit : ${auditRecords}">
+          <div class="event-main"><div class="event-type" th:text="${audit.action}">UNBLOCK_IP</div><div class="event-detail">Target <strong th:text="${audit.targetIp}">IP</strong> · Admin <strong th:text="${audit.adminUsername}">admin</strong><br><span th:text="${audit.createdAt}">timestamp</span></div></div>
+          <span class="tag" th:classappend="${audit.outcome != null and audit.outcome.toString().equalsIgnoreCase('SUCCESS')} ? ' tag-success' : ' tag-danger'" th:text="${audit.outcome}">SUCCESS</span>
+        </div>
+      </div>
+      <div class="panel-foot">Event values are supplied by the backend; refresh to retrieve the latest records.</div>
+    </article>
+    <aside class="panel">
+      <div class="panel-head"><h3 class="section-title">Quick Access</h3><p class="section-subtitle">Open the monitoring tools configured for this environment.</p></div>
+      <div class="quick-links">
+        <a class="quick-link" href="http://localhost:3000/" target="_blank" rel="noopener noreferrer"><span class="quick-icon">▤</span><span><strong>Grafana Dashboard ↗</strong><span>Review traffic, latency, and security panels.</span></span></a>
+        <a class="quick-link" href="http://localhost:9090/" target="_blank" rel="noopener noreferrer"><span class="quick-icon">◷</span><span><strong>Prometheus ↗</strong><span>Inspect scraped metrics and query results.</span></span></a>
+      </div>
+      <div class="panel-foot">Use the sidebar to open Overview, Security Events, IP Management, and Audit History.</div>
+    </aside>
+  </section>
+</main>
+<footer class="footer">Sentinel Guard · API Security and Threat Monitoring</footer>
+</div>
+</div>
+</body>
+</html>

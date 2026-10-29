@@ -8,7 +8,7 @@
         :root{--ink:#252b27;--muted:#68716b;--line:#dfe5df;--surface:#f6f8f6;--green:#32664b;--green-dark:#274f3a}
         *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#f4f6f4;color:var(--ink);font-family:Inter,Arial,sans-serif}
         .layout{width:100%;max-width:930px;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:white}
-        .intro{padding:46px 38px;background:#f7f9f7;border-right:1px solid var(--line)}.brand{font-size:20px;font-weight:750}.brand-mark{display:inline-grid;place-items:center;background:#e8efe9;color:var(--green);width:30px;height:30px;border-radius:7px;margin-right:8px}
+        .intro{position:relative;padding:46px 38px;background:#f7f9f7;border-right:1px solid var(--line)}.brand{font-size:20px;font-weight:750}.brand-mark{display:inline-grid;place-items:center;background:#e8efe9;color:var(--green);width:30px;height:30px;border-radius:7px;margin-right:8px}
         .intro h1{font-size:33px;line-height:1.2;letter-spacing:-1px;margin:70px 0 16px}.intro p{font-size:14px;line-height:1.8;color:var(--muted)}
         .feature{font-size:13px;margin-top:18px;color:#47564b}.form-panel{padding:46px 38px}.form-panel h2{font-size:26px;margin:0 0 8px;letter-spacing:-.5px}.subtitle{font-size:14px;color:var(--muted);line-height:1.6;margin:0 0 25px}
         label{display:block;font-size:13px;font-weight:650;margin:18px 0 8px}input{width:100%;padding:12px 13px;border:1px solid #cfd8d0;border-radius:6px;background:#fff;color:var(--ink);font-size:14px}input:focus{outline:2px solid #9bb8a3;outline-offset:1px}
@@ -18,10 +18,13 @@
         a{color:var(--green);font-weight:700;text-decoration:none}a:hover{text-decoration:underline}
         @media(max-width:700px){.layout{grid-template-columns:1fr}.intro{padding:27px;border-right:0;border-bottom:1px solid var(--line)}.intro h1{margin:27px 0 12px;font-size:27px}.form-panel{padding:30px 27px}}
     </style>
+<link rel="stylesheet" th:href="@{/css/theme.css}">
+<script th:src="@{/js/theme.js}" defer></script>
 </head>
 <body>
 <main class="layout">
     <section class="intro">
+<button type="button" class="theme-toggle login-theme-toggle" id="themeToggle" aria-label="Switch to dark theme" aria-pressed="false"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Dark</span></button>
         <a class="brand" th:href="@{/}"><span class="brand-mark">S</span>Sentinel Guard</a>
         <h1>Security starts with visibility.</h1>
         <p>Access your security operations workspace to review the information and tools permitted for your account.</p>

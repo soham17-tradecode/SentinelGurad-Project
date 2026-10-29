@@ -164,10 +164,29 @@ public class authenticationController {
                     ex.getStatusCode()
             );
 
-            redirectAttributes.addFlashAttribute(
-                    "loginError",
-                    "Invalid username or password."
-            );
+            if (ex.getStatusCode().value() == 403) {
+                redirectAttributes.addFlashAttribute(
+                        "loginError",
+                        "Your request has been blocked by Sentinel Guard after too many requests. "
+                                + "Please wait up to 10 minutes before trying again."
+                );
+            } else if (ex.getStatusCode().value() == 429) {
+                redirectAttributes.addFlashAttribute(
+                        "loginError",
+                        "Too many requests. Please wait a minute before trying again."
+                );
+            } else if (ex.getStatusCode().value() == 401) {
+                redirectAttributes.addFlashAttribute(
+                        "loginError",
+                        "Invalid username or password."
+                );
+            } else {
+                redirectAttributes.addFlashAttribute(
+                        "loginError",
+                        "Login could not be completed (HTTP "
+                                + ex.getStatusCode().value() + "). Please try again later."
+                );
+            }
 
             return "redirect:/login";
 

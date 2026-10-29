@@ -5,6 +5,8 @@ import com.sentinelguard.api_gateway.security.securityEventProducer;
 import com.sentinelguard.api_gateway.security.threatDetectionService.threatDetectionService;
 import com.sentinelguard.api_gateway.security.threatResponseService;
 import com.sentinelguard.api_gateway.security.threatScore.threatScore;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Counter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
@@ -23,6 +25,7 @@ public class rateLimitFilter implements GlobalFilter, Ordered {
     private final threatDetectionService threatDetectionService;
     private final threatResponseService threatResponseService;
     private final securityEventProducer securityEventProducer;
+    private final MeterRegistry meterRegistry;
 
 
     @Override
@@ -41,7 +44,7 @@ public class rateLimitFilter implements GlobalFilter, Ordered {
 
 
         if (blocked) {
-
+            Counter.builder("sentinel.gateway.requests.blocked").register(meterRegistry).increment();
             exchange.getResponse().setStatusCode(HttpStatus.FORBIDDEN);
 
             securityAuditService.logSecurityEvent("IP_BLOCKED", clientIp, exchange);
@@ -52,6 +55,7 @@ public class rateLimitFilter implements GlobalFilter, Ordered {
         if (allowed) {
             return chain.filter(exchange);
         }
+        Counter.builder("sentinel.gateway.requests.rate_limited").register(meterRegistry).increment();
         exchange.getResponse().setStatusCode(HttpStatus.TOO_MANY_REQUESTS);
 
         securityEvent event = new securityEvent(

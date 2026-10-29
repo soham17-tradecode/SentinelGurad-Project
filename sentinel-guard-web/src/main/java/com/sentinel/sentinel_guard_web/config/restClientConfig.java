@@ -7,9 +7,13 @@ import org.springframework.web.client.RestClient;
 @Configuration
 public class restClientConfig {
     @Bean
-    public RestClient restClient() {
+    public RestClient.Builder restClientBuilder() {
         return RestClient.builder()
-                .baseUrl("http://localhost:8080")
-                .build();
+                .baseUrl("http://localhost:8080");
+    }
+
+    @Bean
+    public RestClient restClient(RestClient.Builder builder) {
+        return builder.build();
     }
 }

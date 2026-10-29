@@ -25,6 +25,23 @@ public class ipBlockService {
        redisTemplate.opsForValue().set("blocked_ip:manual:"+clientIp,"blocked");
     }
 
+    public java.util.List<String> getManuallyBlockedIps() {
+        java.util.List<String> ips = redisTemplate.execute((org.springframework.data.redis.core.RedisCallback<java.util.List<String>>) connection -> {
+            java.util.List<String> result = new java.util.ArrayList<>();
+            try (org.springframework.data.redis.core.Cursor<byte[]> cursor = connection.scan(
+                    org.springframework.data.redis.core.ScanOptions.scanOptions()
+                            .match("blocked_ip:manual:*").count(500).build())) {
+                while (cursor.hasNext()) {
+                    String key = new String(cursor.next(), java.nio.charset.StandardCharsets.UTF_8);
+                    result.add(key.substring("blocked_ip:manual:".length()));
+                }
+            }
+            return result;
+        });
+        if (ips == null) return java.util.List.of();
+        return ips.stream().sorted().toList();
+    }
+
     public void unBlockIp(String clientIp) {
         redisTemplate.delete("blocked_ip:manual:"+clientIp);
 

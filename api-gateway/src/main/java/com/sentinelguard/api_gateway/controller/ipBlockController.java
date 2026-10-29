@@ -25,6 +25,14 @@ public class ipBlockController {
     private final ipBlockService ipBlockService;
     private final auditClient auditClient;
 
+    @GetMapping
+    public Mono<ResponseEntity<Map<String, Object>>> listManualBlocks() {
+        return Mono.fromSupplier(() -> {
+            java.util.List<String> ips = ipBlockService.getManuallyBlockedIps();
+            return ResponseEntity.ok(Map.of("count", ips.size(), "ips", ips));
+        });
+    }
+
     @PostMapping("/{ip}")
     public Mono<ResponseEntity<Map<String, String>>> blocksIp(
             @PathVariable String ip,
