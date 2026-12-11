@@ -10,10 +10,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 @RestController
@@ -21,27 +18,26 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/security-events")
 public class securityEventSummaryController {
     private final securityEventSummaryService service;
-    private final securityEventSearchService securityEventSearchService;
+    private final securityEventSearchService searchService;
 
     @GetMapping("/summary")
     public securityEventSummaryDto getSummary(@RequestParam(required = false) Long hours) {
-        if (hours == null) {
-            return service.getSummary();
-        }
-
+        if (hours == null) return service.getSummary();
         if (hours <= 0 || hours >= 720) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Hours must be between 1 and 720");
-
         }
-
         return service.getSummary(hours);
     }
 
+    // No eventType means return all event types; supplying it preserves the existing filter.
     @GetMapping
-    public Page<securityEventEntity> securityEventEntity(@RequestParam String eventType,
-                                                         @PageableDefault(size = 10, sort = "receivedAt",
-                                                                 direction = Sort.Direction.DESC) Pageable pageable) {
-        return securityEventSearchService.searchByEventType(eventType, pageable);
+    public Page<securityEventEntity> getSecurityEvents(
+            @RequestParam(required = false) String eventType,
+            @PageableDefault(size = 20, sort = "receivedAt", direction = Sort.Direction.DESC)
+            Pageable pageable) {
+        if (eventType == null || eventType.isBlank()) {
+            return searchService.searchAll(pageable);
+        }
+        return searchService.searchByEventType(eventType, pageable);
     }
-
 }

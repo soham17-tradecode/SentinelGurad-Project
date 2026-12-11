@@ -6,13 +6,16 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Repository
 public interface securityEventRepo extends JpaRepository<securityEventEntity, Long>, JpaSpecificationExecutor<securityEventEntity> {
 
     long countByEvents(String events);
     long countByEventsIn(java.util.Collection<String> events);
-
     long countByReceivedAtAfter(LocalDateTime cutoff);
-    long countByEventsAndReceivedAtAfter(String events , LocalDateTime cutoff);
+    long countByEventsAndReceivedAtAfter(String events, LocalDateTime cutoff);
+
+    List<securityEventEntity> findTop50ByOrderByIdDesc();
+    List<securityEventEntity> findTop50ByIdGreaterThanOrderByIdAsc(Long id);
 }

@@ -1,12 +1,12 @@
 package com.sentinelguard.api_gateway.rate_limit;
 
+import com.sentinelguard.api_gateway.metrics.GatewayTrafficMetrics;
 import com.sentinelguard.api_gateway.security.securityEvent.securityEvent;
 import com.sentinelguard.api_gateway.security.securityEventProducer;
 import com.sentinelguard.api_gateway.security.threatDetectionService.threatDetectionService;
 import com.sentinelguard.api_gateway.security.threatResponseService;
 import com.sentinelguard.api_gateway.security.threatScore.threatScore;
-import io.micrometer.core.instrument.MeterRegistry;
-import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.Timer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
@@ -25,65 +25,57 @@ public class rateLimitFilter implements GlobalFilter, Ordered {
     private final threatDetectionService threatDetectionService;
     private final threatResponseService threatResponseService;
     private final securityEventProducer securityEventProducer;
-    private final MeterRegistry meterRegistry;
-
+    private final GatewayTrafficMetrics gatewayTrafficMetrics;
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
-        String clientIp = exchange.getRequest()
-                .getRemoteAddress()
-                .getAddress()
-                .getHostAddress();
-
-
+        String clientIp = "unknown";
+        if (exchange.getRequest().getRemoteAddress() != null
+                && exchange.getRequest().getRemoteAddress().getAddress() != null) {
+            clientIp = exchange.getRequest().getRemoteAddress().getAddress().getHostAddress();
+        }
         if ("0:0:0:0:0:0:0:1".equals(clientIp)) {
             clientIp = "127.0.0.1";
         }
 
-        boolean blocked = ipBlockService.isIpBlocked(clientIp);
+        gatewayTrafficMetrics.recordRequest(exchange.getRequest().getMethod().name());
+        Timer.Sample timerSample = gatewayTrafficMetrics.startTimer();
+        final String sourceIp = clientIp;
 
-
-        if (blocked) {
-            Counter.builder("sentinel.gateway.requests.blocked").register(meterRegistry).increment();
+        if (ipBlockService.isIpBlocked(sourceIp)) {
+            gatewayTrafficMetrics.recordIpBlocked();
             exchange.getResponse().setStatusCode(HttpStatus.FORBIDDEN);
-
-            securityAuditService.logSecurityEvent("IP_BLOCKED", clientIp, exchange);
-            return exchange.getResponse().setComplete();
+            securityAuditService.logSecurityEvent("IP_BLOCKED", sourceIp, exchange);
+            return exchange.getResponse().setComplete()
+                    .doFinally(signal -> gatewayTrafficMetrics.recordDuration(timerSample));
         }
 
-        boolean allowed = rateLimitService.isRequestAllowed(clientIp);
-        if (allowed) {
-            return chain.filter(exchange);
+        if (rateLimitService.isRequestAllowed(sourceIp)) {
+            return chain.filter(exchange)
+                    .doFinally(signal -> gatewayTrafficMetrics.recordDuration(timerSample));
         }
-        Counter.builder("sentinel.gateway.requests.rate_limited").register(meterRegistry).increment();
+
+        gatewayTrafficMetrics.recordRateLimited();
         exchange.getResponse().setStatusCode(HttpStatus.TOO_MANY_REQUESTS);
 
         securityEvent event = new securityEvent(
                 "RATE_LIMIT_EXCEEDED",
-                clientIp,
+                sourceIp,
                 exchange.getRequest().getMethod().name(),
                 exchange.getRequest().getPath().value()
         );
 
-
-        threatScore threatScore = threatDetectionService.detect(event);
-        //block ip -->
-        if ("CRITICAL".equals(threatScore.level()))
-        {
-            threatResponseService.blockIpTemporarily(clientIp);
-            securityAuditService.logSecurityEvent("THREAT_CRITICAL",
-                    clientIp,
-                    exchange);
+        threatScore score = threatDetectionService.detect(event);
+        if ("CRITICAL".equals(score.level())) {
+            threatResponseService.blockIpTemporarily(sourceIp);
+            securityAuditService.logSecurityEvent("THREAT_CRITICAL", sourceIp, exchange);
         }
 
-
-        securityAuditService.logSecurityEvent("RATE_LIMIT_EXCEEDED",
-                clientIp, exchange);
+        securityAuditService.logSecurityEvent("RATE_LIMIT_EXCEEDED", sourceIp, exchange);
         securityEventProducer.publish(event);
 
-
-        return exchange.getResponse().setComplete();
-
+        return exchange.getResponse().setComplete()
+                .doFinally(signal -> gatewayTrafficMetrics.recordDuration(timerSample));
     }
 
     @Override

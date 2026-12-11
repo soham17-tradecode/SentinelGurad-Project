@@ -14,47 +14,28 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 public class securityConfig {
-
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http)
-    {
-        return http.csrf(csrf->csrf.disable())
-                .sessionManagement(session->
-                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth->auth
-
-                        .requestMatchers(
-                                HttpMethod.POST,
-                                "/api/admin/ip-audit"
-                        ).permitAll()
-                        .requestMatchers(
-                                HttpMethod.GET,
-                                "/api/admin/ip-audit"
-                        ).hasAuthority("ROLE_ADMIN")
-                        .requestMatchers("/api/security-events/**")
-                        .hasAuthority("ROLE_ADMIN")
-                        .anyRequest().denyAll()
-
-                ).oauth2ResourceServer(oauth2->oauth2
-                        .jwt(jwt->jwt
-                                .jwtAuthenticationConverter(jwtConverter())))
-
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        return http.csrf(csrf -> csrf.disable())
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth
+                        // Internal gateway-to-monitoring audit writes are protected by X-Audit-Secret.
+                        .requestMatchers(HttpMethod.POST, "/api/admin/ip-audit").permitAll()
+                        // Read-only event and audit data for both logged-in roles.
+                        .requestMatchers(HttpMethod.GET, "/api/security-events/**", "/api/admin/ip-audit")
+                            .hasAnyAuthority("ROLE_ADMIN", "ROLE_USER")
+                        .anyRequest().denyAll())
+                .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter())))
                 .build();
     }
+
     @Bean
-    public Converter<Jwt,? extends AbstractAuthenticationToken> jwtConverter()
-    {
-
-        JwtGrantedAuthoritiesConverter jwtGrantedAuthoritiesConverter = new JwtGrantedAuthoritiesConverter();
-
-        jwtGrantedAuthoritiesConverter.setAuthoritiesClaimName("role");
-        jwtGrantedAuthoritiesConverter.setAuthorityPrefix("");
-
+    public Converter<Jwt, ? extends AbstractAuthenticationToken> jwtConverter() {
+        JwtGrantedAuthoritiesConverter authorities = new JwtGrantedAuthoritiesConverter();
+        authorities.setAuthoritiesClaimName("role");
+        authorities.setAuthorityPrefix("");
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
-
-        converter.setJwtGrantedAuthoritiesConverter(jwtGrantedAuthoritiesConverter);
-
+        converter.setJwtGrantedAuthoritiesConverter(authorities);
         return converter;
-
     }
 }
